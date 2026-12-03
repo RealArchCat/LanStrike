@@ -59,9 +59,26 @@
   #killfeed { position:absolute; top:12px; right:14px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
   .kf { background:var(--panel); padding:4px 10px; border-radius:4px; font-size:14px; white-space:nowrap; }
   .kf.me { outline:1px solid var(--warn); }
-  #netinfo { position:absolute; top:10px; left:12px; font-size:12px; opacity:.75; font-variant-numeric: tabular-nums; }
+  #netinfo { font-size:13px; font-weight:700; text-shadow:0 0 3px #000; font-variant-numeric: tabular-nums; }
+  #meter { position:absolute; top:10px; left:12px; }
+  #meterDetail canvas { display:block; margin-top:4px; background:rgba(0,0,0,.4); border-radius:3px; }
+  #meterStats { font-size:11px; line-height:1.5; white-space:pre; margin-top:4px; background:rgba(0,0,0,.4); padding:4px 6px; border-radius:3px; }
+  /* settings */
+  #settings { position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; background:rgba(6,9,13,.85); }
+  .setBox { width:min(620px,94vw); max-height:90vh; overflow:auto; background:#171e29; border:1px solid #2c3748; border-radius:10px; padding:18px 22px; box-shadow:0 20px 60px #000a; }
+  .setBox h2 { margin:0 0 10px; letter-spacing:4px; font-size:20px; }
+  #setTabs { display:flex; gap:6px; margin-bottom:12px; }
+  #setTabs .tab { flex:1; padding:8px; background:#0f151e; border:1px solid #2c3748; color:#9fb0c8; border-radius:6px; cursor:pointer; font-weight:700; }
+  #setTabs .tab.on { background:#2a4a7a; color:#fff; border-color:#4a76b8; }
+  #setBody .row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:8px 0; border-bottom:1px solid #ffffff10; }
+  #setBody label { font-size:14px; flex:1; }
+  #setBody select, #setBody input[type=range] { width:200px; }
+  #setBody select { background:#0e131b; color:#fff; border:1px solid #33425a; padding:5px; border-radius:4px; }
+  #setBody .val { width:56px; text-align:right; font-variant-numeric:tabular-nums; opacity:.8; font-size:13px; }
+  #setBody .hint { font-size:12px; opacity:.55; padding:2px 0 6px; }
+  .setFoot { display:flex; gap:10px; margin-top:14px; } .setFoot button { flex:1; }
   #xh { position:absolute; left:50%; top:50%; width:0; height:0; }
-  #xh i { position:absolute; left:0; top:0; background:#8dff4a; box-shadow:0 0 2px #000, 0 0 1px #000; }
+  #xh i { position:absolute; left:0; top:0; background:var(--xh,#8dff4a); box-shadow:0 0 2px #000, 0 0 1px #000; }
   #hitmarker { position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px; opacity:0; transition:opacity .25s; }
   #hitmarker::before, #hitmarker::after { content:""; position:absolute; left:12px; top:-2px; width:2px; height:30px; background:#fff; transform:rotate(45deg); }
   #hitmarker::after { transform:rotate(-45deg); }
@@ -105,7 +122,8 @@
 <canvas id="game"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="netinfo"></div>
+  <div id="meter"><div id="netinfo"><span id="mPing"></span> &nbsp;|&nbsp; <span id="mFps"></span></div>
+    <div id="meterDetail" class="hidden"><canvas id="gFps" width="170" height="42"></canvas><canvas id="gPing" width="170" height="42"></canvas><div id="meterStats"></div></div></div>
   <div id="topbar">
     <div class="box CT"><div class="big" id="ctAlive">0</div><div class="small">CT ALIVE</div></div>
     <div class="box CT"><div class="big" id="ctScore">0</div><div class="small">CT</div></div>
@@ -144,13 +162,16 @@
       <div class="col CT"><h3><span>COUNTER-TERRORISTS</span><span id="cntCT">0/6</span></h3><ul id="listCT"></ul><button class="btn btnCT" id="btnCT" disabled>JOIN CT</button></div>
     </div>
     <button class="btn auto" id="btnAuto" disabled>AUTO-BALANCE</button>
+    <button class="btn auto" id="lobbySettings" style="margin-top:8px;background:#2a4a7a">&#9881; SETTINGS: graphics, FPS, network</button>
     <div id="lobbyMsg"></div>
     <div class="keys">WASD move · Space jump · Shift walk (silent) · Ctrl crouch · LMB fire · RMB scope (AWP) · R reload · 1/2/3 weapons · B buy · E hold: plant/defuse · Tab scoreboard · M team menu</div>
   </div>
 </div>
-<div id="pause" class="hidden">CLICK TO PLAY<small>Esc releases the mouse</small></div>
+<div id="pause" class="hidden"><div>CLICK TO PLAY</div><small>Esc releases the mouse</small><button class="btn auto" id="pauseSettings" style="width:230px;margin-top:10px;font-size:14px">&#9881; SETTINGS (F2)</button></div>
 <div id="disc" class="hidden">DISCONNECTED FROM SERVER</div>
 
+<div id="settings" class="hidden"><div class="setBox"><h2>SETTINGS</h2><div id="setTabs"></div><div id="setBody"></div>
+  <div class="setFoot"><button class="btn auto" id="setReset">RESET</button><button class="btn btnCT" id="setClose">CLOSE</button></div></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script type="module" src="/client.js"></script>
 </body>
